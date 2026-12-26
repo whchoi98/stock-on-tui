@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 # Bedrock API Key 및 리전 설정 / Bedrock API Key and region config
 BEDROCK_API_KEY = os.environ.get("BEDROCK_API_KEY", "")
 BEDROCK_REGION = os.environ.get("BEDROCK_REGION", "us-east-1")
-MODEL_ID = os.environ.get("BEDROCK_MODEL_ID", "us.anthropic.claude-sonnet-4-6")
+MODEL_ID = os.environ.get("BEDROCK_MODEL_ID", "us.anthropic.claude-sonnet-5-6")
 
 # Bedrock 사용 가능 여부 캐시 (None이면 아직 확인 안 함) / Bedrock availability cache (None = not yet checked)
 _bedrock_available: Optional[bool] = None
@@ -70,13 +70,21 @@ def _get_client():
     return boto3.client("bedrock-runtime", region_name=BEDROCK_REGION)
 
 
+def _extract_text(result: dict) -> str:
+    # 추론 블록이 먼저 올 수 있으므로 text 블록만 모은다 / Collect text blocks only; a thinking block may come first
+    text = "\n".join(b["text"] for b in result.get("content", []) if b.get("type") == "text")
+    if not text:
+        raise RuntimeError(f"no text in response (stop_reason={result.get('stop_reason')})")
+    return text
+
+
 def analyze_article(title: str, content: str, is_korean: bool) -> str:
     # 뉴스 기사를 AI로 분석하는 함수 / Analyze a news article using AI
     # 매개변수: title(기사 제목), content(기사 본문), is_korean(한국어 기사 여부)
     # Parameters: title(article title), content(article body), is_korean(whether article is in Korean)
     # 한국어 기사: 요약, 분석, 인사이트 제공 / Korean articles: summarize, analyze, provide insights
     # 영어 기사: 한국어 번역 후 요약/분석/인사이트 제공 / English articles: translate to Korean, then summarize/analyze/provide insights
-    """Use Claude Sonnet 4.6 via Bedrock to analyze a news article.
+    """Use Claude Sonnet 5.6 via Bedrock to analyze a news article.
 
     For Korean articles: summarize, analyze, provide insights.
     For English articles: translate to Korean first, then summarize/analyze/provide insights.
@@ -137,7 +145,8 @@ Content:
         # Bedrock API 요청 본문 구성 / Build Bedrock API request body
         body = json.dumps({
             "anthropic_version": "bedrock-2023-05-31",
-            "max_tokens": 2048,
+            "max_tokens": 4096,
+            "output_config": {"effort": "low"},
             "messages": [
                 {"role": "user", "content": prompt}
             ],
@@ -153,8 +162,7 @@ Content:
 
         # API 응답 본문에서 텍스트 추출 / Extract text from API response body
         result = json.loads(response["body"].read())
-        text = result["content"][0]["text"]
-        return text
+        return _extract_text(result)
 
     except Exception as e:
         # API 오류 로깅 및 사용자 친화적 오류 메시지 반환 / Log API error and return user-friendly error message
@@ -218,10 +226,11 @@ PER: {per_str}
 ## 리스크 요인
 (주의할 리스크 2-3개)"""
 
-        # Bedrock API 요청 본문 구성 (종목 분석은 max_tokens 1024) / Build Bedrock API request body (stock analysis uses max_tokens 1024)
+        # Bedrock API 요청 본문 구성 (max_tokens에는 추론 토큰도 포함) / Build Bedrock API request body (max_tokens includes thinking tokens)
         body = json.dumps({
             "anthropic_version": "bedrock-2023-05-31",
-            "max_tokens": 1024,
+            "max_tokens": 2048,
+            "output_config": {"effort": "low"},
             "messages": [
                 {"role": "user", "content": prompt}
             ],
@@ -237,7 +246,7 @@ PER: {per_str}
 
         # API 응답에서 분석 텍스트 추출 / Extract analysis text from API response
         result = json.loads(response["body"].read())
-        return result["content"][0]["text"]
+        return _extract_text(result)
 
     except Exception as e:
         # 종목 분석 오류 로깅 및 사용자 친화적 오류 메시지 반환 / Log stock analysis error and return user-friendly error message

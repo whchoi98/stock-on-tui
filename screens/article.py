@@ -19,7 +19,7 @@ from services.news import NewsItem, fetch_article_content
 # 기사 전문 뷰어 및 AI 분석 화면 클래스: Bedrock Claude Sonnet을 통한 기사 분석 제공
 # Full-screen article viewer and AI analysis class: provides article analysis via Bedrock Claude Sonnet
 class ArticleScreen(Screen):
-    """Full-screen article viewer with AI analysis via Bedrock Claude Sonnet 4.6."""
+    """Full-screen article viewer with AI analysis via Bedrock Claude Sonnet 5.6."""
 
     # 키 바인딩: b/esc=뒤로, r=새로고침 / Key bindings: b/esc=back, r=reload
     BINDINGS = [
@@ -67,7 +67,7 @@ class ArticleScreen(Screen):
         self.query_one("#article-meta", Static).update(meta_text)
 
         self.query_one("#article-status", Static).update(
-            "  Fetching article & AI analysis (Claude Sonnet 4.6)..."
+            "  Fetching article & AI analysis (Claude Sonnet 5.6)..."
         )
         self.load_and_analyze()
 
@@ -103,7 +103,7 @@ class ArticleScreen(Screen):
 
         # 2단계: Bedrock Claude로 AI 분석 수행 / Step 2: Perform AI analysis with Bedrock Claude
         self.query_one("#article-status", Static).update(
-            "  [2/2] AI analyzing with Claude Sonnet 4.6..."
+            "  [2/2] AI analyzing with Claude Sonnet 5.6..."
         )
 
         from services.bedrock import analyze_article
@@ -116,6 +116,6 @@ class ArticleScreen(Screen):
 
         # 분석 결과를 마크다운으로 표시 / Display analysis result as markdown
         self.query_one("#article-status", Static).update(
-            "  AI Analysis (Powered by Claude Sonnet 4.6 via Amazon Bedrock)"
+            "  AI Analysis (Powered by Claude Sonnet 5.6 via Amazon Bedrock)"
         )
         self.query_one("#article-ai", Markdown).update(analysis)

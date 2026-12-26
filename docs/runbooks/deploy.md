@@ -16,7 +16,7 @@ pip install textual yfinance pykrx httpx boto3
 ```bash
 aws configure
 # Region: us-east-1
-# Bedrock model access 필요: us.anthropic.claude-sonnet-4-6
+# Bedrock model access 필요: us.anthropic.claude-sonnet-5-6
 ```
 
 ## 문법 검증

@@ -7,7 +7,7 @@ Textual 기반 실시간 글로벌 주식 모니터 TUI 앱.
 ## Tech Stack
 - **Framework**: Textual (Python TUI)
 - **Data**: yfinance (US), pykrx (KR), httpx (RSS/scraping)
-- **AI**: AWS Bedrock Claude Sonnet 4.6
+- **AI**: AWS Bedrock Claude Sonnet 5.6
 - **Python**: 3.11+
 
 ## Project Structure
